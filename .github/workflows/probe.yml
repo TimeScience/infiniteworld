@@ -1,0 +1,8 @@
+name: probe
+on: {push: {branches: [probe]}}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://www.nca.gov.au/environment/lake-burley-griffin/water-quality https://www.nca.gov.au/sites/default/files/2026-12/water_quality_results_-_sample_date_21122026.pdf https://www.nca.gov.au/robots.txt; do curl -sS -m 40 -L -A "infiniteworld-updater (github.com/TimeScience/infiniteworld)" -o o -w "RES %{http_code} %{content_type} %{size_download}\n" "$u" || echo "RES fail"; done; echo ROBOTS; head -c 2500 o
