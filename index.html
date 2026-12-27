@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotes
 .band{padding:28px max(5vw,16px)}.in{max-width:1080px;margin:auto}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 12px;max-width:20ch;text-wrap:balance}h2{font-size:24px;line-height:1.15;margin:0 0 4px}p{margin:0;max-width:66ch}
 .mut{color:var(--mut);font-size:14px}
-select,.seg button{font:inherit;min-height:44px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px}
+select{font:inherit;min-height:44px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -35,16 +35,18 @@ select,.seg button{font:inherit;min-height:44px;border:1px solid var(--mut);bord
 <div id="grid"></div>
 </div></section>
 <style>
-#lg{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}#lg:empty{display:none}#lg button{font:inherit;font-size:14px;min-height:44px;display:flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:8px;background:none;color:inherit;padding:0 10px;cursor:pointer}#lg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#lg i{width:18px;height:4px;border-radius:2px}.seg{display:flex}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lg{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}#lg:empty{display:none}#lg button{font:inherit;font-size:14px;min-height:44px;display:flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:8px;background:none;color:inherit;padding:0 10px;cursor:pointer}#lg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#lg i{width:18px;height:4px;border-radius:2px}.zm{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:14px}.zm label{font-size:14px;color:var(--mut)}.zm input{display:block;margin-top:2px;width:150px}.zm input,.zm button{font:inherit;min-height:44px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}.zb{display:flex;gap:6px}.zb button{min-width:44px;cursor:pointer}.zm button:disabled{opacity:.4;cursor:default}#wrap{cursor:crosshair;user-select:none;-webkit-user-select:none}
 #wrap{position:relative;margin-top:14px;touch-action:pan-y}#ch{display:block;width:100%;height:470px}#ch text{font-size:13px;fill:var(--mut)}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.3;white-space:nowrap}
 table{border-collapse:collapse;font-size:14px;width:100%}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--rule)}td:nth-child(2){font-variant-numeric:tabular-nums}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.tb{max-width:760px;max-height:420px;overflow:auto}
 </style>
 <section class="band" style="padding-top:8px"><div class="in">
-<div class="bar"><label for="site">Site or water body<select id="site"></select></label><div class="seg"><button id="one" aria-pressed="true"></button><button id="all" aria-pressed="false">All seasons</button></div></div>
+<div class="bar"><label for="water">Water body<select id="water"></select></label><label for="site">Site<select id="site"></select></label><label for="fs">Season<select id="fs"></select></label></div>
 <h2 id="ct"></h2><p class="mut" id="cs"></p>
-<div id="lg" role="group" aria-label="Pick out one site"></div><div id="wrap"><svg id="ch" role="img" aria-labelledby="ct cs"></svg><div id="tip" hidden></div></div>
+<div id="lg" role="group" aria-label="Pick out one site"></div>
+<div class="zm" role="group" aria-label="Zoom to a time period"><label for="from">From<input type="date" id="from"></label><label for="to">To<input type="date" id="to"></label><span class="zb"><button id="zl" aria-label="Earlier" title="Earlier">&larr;</button><button id="zr" aria-label="Later" title="Later">&rarr;</button><button id="zi" aria-label="Zoom in" title="Zoom in">+</button><button id="zo" aria-label="Zoom out" title="Zoom out">&minus;</button><button id="zx">Show all</button></span></div>
+<p class="mut" style="margin-top:8px">Drag across the chart to zoom in on a period.</p><div id="wrap"><svg id="ch" role="img" aria-labelledby="ct cs"></svg><div id="tip" hidden></div></div>
 <p class="mut">Top: daily rain in mm, each bar the 24 hours to 9 am standard time (10 am daylight time) that day. Shaded bands are rain events: days with 1 mm or more, allowing one dry day in between. Bottom: enterococci per 100 mL on a logarithmic scale, each gridline ten times the one below. <span id="mn"></span>Tap a bar or a reading for details.<span id="wn"></span></p>
 <details><summary>Show these readings as a table</summary><div class="tb"><table><thead><tr><th id="sh" hidden>Site</th><th>Date</th><th>Per 100 mL</th><th>Level</th><th>ACT status</th><th>Rain, 48 h (mm)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
 </div></section>
@@ -68,13 +70,15 @@ const mmAt=(n,s,t,k)=>{const o=rain[n]?.[s];if(!o)return null;const i=Math.round
 const evAt=(n,s,t,after)=>{const o=rain[n]?.[s];if(!o)return null;const i=Math.round((t-o.t0)/DAY);const e=o.ev.find(e=>i>=e.a&&i<=e.b+after);return e?{...e,day:i-e.a+1,past:i-e.b}:null};
 const mm=x=>x.toFixed(1).replace('.0','')+' mm',dd=n=>n+(n===1?' dry day':' dry days');
 const seasons=[...new Set(S.flatMap(s=>s.r.map(r=>r.s)))].sort().reverse();
-let sea=seasons[0],cur='Tuggeranong Town Park',all=false,pts=[],rp=[],foc=null;
+let sea=seasons[0],cur='@Murrumbidgee River',view=null,full=[0,1],geo=null,all=false,pts=[],rp=[],foc=null;
 const waters=['Lake Ginninderra','Lake Tuggeranong','Molonglo River','Murrumbidgee River','Cotter River','Paddys River'],inW=w=>S.filter(s=>s.water===w);
 // water body rain = median of its sites' rain
 for(const w of waters){const G=inW(w);if(G.length<2)continue;const o=rain['@'+w]={};for(const s of Object.keys(RN.start)){const v=rain[G[0].name][s].v.map((_,i)=>{const q=G.map(x=>rain[x.name][s].v[i]).sort((a,b)=>a-b),h=q.length>>1;return q.length%2?q[h]:(q[h-1]+q[h])/2});o[s]={t0:rain[G[0].name][s].t0,v,ev:events(v)}}}
 const word={ok:'Within limit',hi:'Over the safe limit',vh:'Far over the limit'},num=r=>r.q+r.v.toLocaleString('en-AU');
-$('season').innerHTML=seasons.map(s=>`<option>${s}</option>`).join('');
-$('site').innerHTML=waters.map(w=>`<optgroup label="${w}">${inW(w).length>1?`<option value="@${w}">All ${w} sites (${inW(w).length})</option>`:''}${inW(w).map(s=>`<option>${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+$('season').innerHTML=seasons.map(s=>`<option>${s}</option>`).join('');$('fs').innerHTML=$('season').innerHTML+'<option value="all">All seasons</option>';
+$('water').innerHTML=waters.map(w=>`<option>${w}</option>`).join('');
+const waterOf=c=>c[0]==='@'?c.slice(1):S.find(s=>s.name===c).water;
+function picks(){const w=waterOf(cur),G=inW(w);$('water').value=w;$('site').innerHTML=(G.length>1?`<option value="@${w}">All ${G.length} sites</option>`:'')+G.map(s=>`<option>${esc(s.name)}</option>`).join('');$('site').value=cur}
 const rank={ok:0,hi:1,vh:2};
 function grid(){
  const rows=S.map(s=>{const r=s.r.filter(x=>x.s===sea);return{s,r,p:r.length?r.filter(x=>x.c!=='ok').length/r.length:0}}).sort((a,b)=>a.p-b.p);
@@ -87,32 +91,36 @@ function grid(){
  $('grid').innerHTML=rr+`<div class="row hd"><span>Site</span><span class="cells" ${cols}>${W.map((w,i)=>{const m=new Date(w+3*DAY).getUTCMonth(),l=m!==pm&&(i<n-1);pm=m;return`<b>${l?M[m]:''}</b>`}).join('')}</span><span class="pc">Over</span></div>`+waters.map(w=>{const G=rows.filter(o=>o.s.water===w),A=G.flatMap(o=>o.r),pc=A.length?Math.round(A.filter(x=>x.c!=='ok').length/A.length*100)+'%':'–',m=G.length>1;return(m?`<button class="row gp" data-s="@${w}" aria-pressed="${cur==='@'+w}"><span>${w}</span><em>Compare ${G.length} sites</em><span class="pc">${pc}</span></button>`:`<div class="row gp"><span>${w}</span><span></span><span></span></div>`)+G.map(o=>`<button class="row" data-s="${esc(o.s.name)}" aria-pressed="${o.s.name===cur}"><span>${esc(o.s.name)}</span><span class="cells" ${cols}>${W.map(w=>{const x=o.r.filter(r=>mon(r.t)===w).sort((p,q)=>rank[q.c]-rank[p.c]||q.v-p.v)[0];return x?`<i class="${x.c}" title="${fmt(x.t)}: ${esc(num(x))}"></i>`:'<i class="n" title="No test"></i>'}).join('')}</span><span class="pc">${o.r.length?Math.round(o.p*100)+'%':'–'}</span></button>`).join('')}).join('');
 }
 function chart(){
- const mu=cur[0]==='@',G=mu?inW(cur.slice(1)):[S.find(x=>x.name===cur)],s=G[0],R=G.flatMap((x,i)=>x.r.filter(y=>all||y.s===sea).map(y=>({...y,n:x.name,i}))).sort((p,q)=>p.t-q.t),dim=n=>mu&&foc&&foc!==n,ov=R.filter(x=>x.c!=='ok').length,L=R[R.length-1];
+ const mu=cur[0]==='@',G=mu?inW(cur.slice(1)):[S.find(x=>x.name===cur)],s=G[0],RA=G.flatMap((x,i)=>x.r.filter(y=>all||y.s===sea).map(y=>({...y,n:x.name,i}))).sort((p,q)=>p.t-q.t),dim=n=>mu&&foc&&foc!==n;
+ if(RA.length)full=[RA[0].t-(all?4:10)*DAY,RA[RA.length-1].t+8*DAY];if(view){const d=Math.min(view[1]-view[0],full[1]-full[0]);let q=Math.max(full[0],Math.min(view[0],full[1]-d));view=[q,q+d]}
+ const[a,z]=view||full,wk=z-a>400*DAY,R=RA.filter(x=>x.t>=a&&x.t<=z),ov=R.filter(x=>x.c!=='ok').length,L=R[R.length-1];
  $('ct').textContent=mu?s.water+': all sites':cur;$('sh').hidden=!mu;
  $('mn').textContent=mu?'Each line is one site. Circles are within the limit, triangles over 200 and diamonds over 1,000. Rain is the median across these sites. ':'';
  $('lg').innerHTML=mu?G.map((x,i)=>`<button data-n="${esc(x.name)}" aria-pressed="${foc===x.name}"><i style="background:var(--s${i+1})"></i>${esc(x.name)}</button>`).join(''):'';
- $('cs').textContent=R.length?mu?`${ov} of ${R.length} tests over the limit${all?' since 2018':' in '+sea}, across ${G.length} sites. Tap a name to pick out its line.`:`${s.water}. ${ov} of ${R.length} tests over the limit${all?' since 2018':' in '+sea}. Last reading shown: ${num(L)} on ${fmt(L.t)}.`:'No tests this season.';
- $('one').textContent=sea;$('one').setAttribute('aria-pressed',!all);$('all').setAttribute('aria-pressed',all);$('site').value=cur;$('season').value=sea;$('tip').hidden=true;
+ const per=view?`, ${fmt(Math.ceil(a/DAY)*DAY)} to ${fmt(Math.floor(z/DAY)*DAY)}`:all?' since 2018':' in '+sea;$('cs').textContent=R.length?mu?`${ov} of ${R.length} tests over the limit${per}, across ${G.length} sites. Tap a name to pick out its line.`:`${s.water}. ${ov} of ${R.length} tests over the limit${per}. Last reading shown: ${num(L)} on ${fmt(L.t)}.`:view?'No tests in this period.':'No tests this season.';
+ $('fs').value=all?'all':sea;picks();$('season').value=sea;const iso=x=>new Date(x).toISOString().slice(0,10);for(const k of['from','to']){$(k).min=iso(full[0]);$(k).max=iso(full[1])}$('from').value=iso(Math.ceil(a/DAY)*DAY);$('to').value=iso(Math.floor(z/DAY)*DAY);$('zx').disabled=$('zo').disabled=$('zl').disabled=$('zr').disabled=!view;$('zl').disabled||=a<=full[0];$('zr').disabled||=z>=full[1];$('zi').disabled=z-a<=8*DAY;$('tip').hidden=true;
  $('tb').innerHTML=[...R].reverse().map(r=>`<tr>${mu?`<td>${esc(r.n)}</td>`:''}<td>${fmt(r.t)}</td><td>${esc(num(r))}</td><td>${word[r.c]}</td><td>${r.k}</td><td>${(x=>x===null?"–":x.toFixed(1))(mmAt(r.n,r.s,r.t,2))}</td></tr>`).join('');
- const w=$('ch').clientWidth,H=470,l=48,rt=w-12,rb=104,tp=134,b=H-30;if(!w||!R.length){$('ch').innerHTML='';pts=[];return}
- const a=R[0].t-(all?4:10)*DAY,z=L.t+8*DAY,X=t=>l+(t-a)/(z-a)*(rt-l),top=Math.log10(Math.max(3e3,...R.map(r=>r.v))*1.25),Y=v=>b-Math.log10(Math.max(1,v))/top*(b-tp);
- const ss=all?seasons:[sea],days=ss.flatMap(k=>{const o=rain[cur]?.[k];return o?o.v.map((v,i)=>({t:o.t0+i*DAY,v,s:k})):[]}).filter(o=>o.t>=a&&o.t<=z-DAY),bars=all?Object.values(days.reduce((q,o)=>{const k=Math.floor(o.t/DAY/7);(q[k]??={t:k*7*DAY+3*DAY,v:0,s:o.s,wk:1}).v+=o.v;return q},{})):days,rm=Math.max(20,...bars.map(o=>o.v)),RY=v=>rb-v/rm*(rb-22);
- rp=bars.map(o=>({o,x:X(o.t)}));$('wn').textContent=all?' With all seasons shown, rain bars are weekly totals and events are not drawn.':'';
- let g='';if(!all)for(const e of rain[cur]?.[sea]?.ev||[]){const t0=rain[cur][sea].t0,x1=Math.max(l,X(t0+(e.a-.5)*DAY)),x2=Math.min(rt,X(t0+(e.b+.5)*DAY));if(x2>l&&x1<rt&&x2>x1)g+=`<rect x="${x1}" y="20" width="${x2-x1}" height="${b-20}" fill="var(--rain)" opacity=".16"/>`}
- const bw=Math.max(1,(rt-l)/((z-a)/DAY)*(all?7:1)-1);
- g+=`<line x1="${l}" x2="${rt}" y1="${rb}" y2="${rb}" stroke="var(--mut)"/><line x1="${l}" x2="${rt}" y1="${RY(rm)}" y2="${RY(rm)}" stroke="var(--rule)"/><text x="${l-6}" y="${rb+4}" text-anchor="end">0</text><text x="${l-6}" y="${RY(rm)+4}" text-anchor="end">${Math.round(rm)}</text><text x="${l}" y="13" style="fill:var(--ink);font-weight:600">Rain, mm per ${all?'week':'day'}</text>`;
+ const w=$('ch').clientWidth,H=470,l=48,rt=w-12,rb=104,tp=134,b=H-30;if(!w||!RA.length){$('ch').innerHTML='';pts=[];return}
+ geo={a,z,l,rt};const X=t=>l+(t-a)/(z-a)*(rt-l),top=Math.log10(Math.max(3e3,...RA.map(r=>r.v))*1.25),Y=v=>b-Math.log10(Math.max(1,v))/top*(b-tp);
+ const ss=all?seasons:[sea],days=ss.flatMap(k=>{const o=rain[cur]?.[k];return o?o.v.map((v,i)=>({t:o.t0+i*DAY,v,s:k})):[]}).filter(o=>o.t>=a&&o.t<=z),bars=wk?Object.values(days.reduce((q,o)=>{const k=Math.floor(o.t/DAY/7);(q[k]??={t:k*7*DAY+3*DAY,v:0,s:o.s,wk:1}).v+=o.v;return q},{})):days,rm=Math.max(20,...bars.map(o=>o.v)),RY=v=>rb-v/rm*(rb-22);
+ rp=bars.map(o=>({o,x:X(o.t)}));$('wn').textContent=wk?' Over long periods, rain bars are weekly totals and rain events are not drawn. Zoom in to see them.':'';
+ let g='';if(!wk)for(const k of ss)for(const e of rain[cur]?.[k]?.ev||[]){const t0=rain[cur][k].t0,x1=Math.max(l,X(t0+(e.a-.5)*DAY)),x2=Math.min(rt,X(t0+(e.b+.5)*DAY));if(x2>l&&x1<rt&&x2>x1)g+=`<rect x="${x1}" y="20" width="${x2-x1}" height="${b-20}" fill="var(--rain)" opacity=".16"/>`}
+ const bw=Math.min(28,Math.max(1,(rt-l)/((z-a)/DAY)*(wk?7:1)-1));
+ g+=`<line x1="${l}" x2="${rt}" y1="${rb}" y2="${rb}" stroke="var(--mut)"/><line x1="${l}" x2="${rt}" y1="${RY(rm)}" y2="${RY(rm)}" stroke="var(--rule)"/><text x="${l-6}" y="${rb+4}" text-anchor="end">0</text><text x="${l-6}" y="${RY(rm)+4}" text-anchor="end">${Math.round(rm)}</text><text x="${l}" y="13" style="fill:var(--ink);font-weight:600">Rain, mm per ${wk?'week':'day'}</text>`;
  g+=bars.filter(o=>o.v>=.05).map(o=>`<rect x="${X(o.t)-bw/2}" y="${RY(o.v)}" width="${bw}" height="${rb-RY(o.v)}" fill="var(--rain)"/>`).join('');
  g+=`<rect x="${l}" y="${tp}"  width="${rt-l}" height="${Y(200)-tp}" fill="var(--vh)" opacity=".08"/>`;
  for(const v of[1,10,100,1e3,1e4])if(Math.log10(v)<top)g+=`<line x1="${l}" x2="${rt}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v.toLocaleString('en-AU')}</text>`;
- const d=new Date(a);let y=d.getUTCFullYear(),m=d.getUTCMonth()+1,last=-99;
- for(;;m++){const t=Date.UTC(y,m,1);if(t>z)break;const q=new Date(t),jan=q.getUTCMonth()===0;if(all&&!jan)continue;const x=X(t);if(x-last<40||x>rt-14)continue;last=x;g+=`<line x1="${x}" x2="${x}" y1="${b}" y2="${b+5}" stroke="var(--mut)"/><text x="${x}" y="${b+20}" text-anchor="middle">${all?q.getUTCFullYear():M[q.getUTCMonth()]}</text>`}
+ const tick=(t,s)=>{const x=X(t);if(x<l+8||x>rt-14)return;g+=`<line x1="${x}" x2="${x}" y1="${b}" y2="${b+5}" stroke="var(--mut)"/><text x="${x}" y="${b+20}" text-anchor="middle">${s}</text>`},d0=new Date(a),span=(z-a)/DAY;
+ if(span<=100){const st=[1,2,3,7,14,21,28].find(k=>(rt-l)/(span/k)>=58)||28;for(let q=Math.ceil(a/DAY/st)*st*DAY;q<=z;q+=st*DAY){const e=new Date(q);tick(q,e.getUTCDate()+' '+M[e.getUTCMonth()])}}
+ else{let last=-99;for(let y=d0.getUTCFullYear(),m=d0.getUTCMonth()+1;;m++){const q=Date.UTC(y,m,1);if(q>z)break;const e=new Date(q),jan=e.getUTCMonth()===0;if(wk&&!jan)continue;if(X(q)-last<40)continue;last=X(q);tick(q,wk||jan?e.getUTCFullYear():M[e.getUTCMonth()])}}
  const ord=G.map((x,i)=>({n:x.name,i})).sort((p,q)=>(p.n===foc)-(q.n===foc));
- for(const o of ord){let p='',pr;for(const r of R)if(r.n===o.n){p+=(pr&&pr.s===r.s?'L':'M')+X(r.t).toFixed(1)+' '+Y(r.v).toFixed(1);pr=r}
- g+=`<path d="${p}" fill="none" stroke="${mu?`var(--s${o.i+1})`:'var(--mut)'}" stroke-width="${mu?(all?1:2):all?.6:1.5}" opacity="${mu?(dim(o.n)?.12:1):.6}"/>`}
- g+=`<line x1="${l}" x2="${rt}" y1="${Y(200)}" y2="${Y(200)}" stroke="var(--vh)" stroke-width="2"/>`;
- const k=mu?(all?2.4:4):all?3.2:5;pts=R.map(r=>({r,x:X(r.t),y:Y(r.v)})).sort((p,q)=>(p.r.n===foc)-(q.r.n===foc));
- g+=pts.map(({r,x,y})=>{const h=k*1.25,at=`${dim(r.n)?'opacity=".12" ':''}fill="var(--${mu?'s'+(r.i+1):r.c})" stroke="var(--bg)" stroke-width="${all?.6:1.5}"`;return r.c==='ok'?`<circle cx="${x}" cy="${y}" r="${k}" ${at}/>`:r.c==='hi'?`<path d="M${x} ${y-h}l${h} ${h*1.8}h${-2*h}z" ${at}/>`:`<path d="M${x} ${y-h}l${h} ${h}l${-h} ${h}l${-h} ${-h}z" ${at}/>`}).join('');
- g+=`<text x="${l+6}" y="${tp+15}" style="fill:var(--ink);font-weight:600">Over the safe limit (200)</text><circle id="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>`;
+ g+=`<clipPath id="cp"><rect x="${l}" y="0" width="${rt-l}" height="${H}"/></clipPath><g clip-path="url(#cp)">`;
+ for(const o of ord){let p='',pr;for(const r of RA)if(r.n===o.n){p+=(pr&&pr.s===r.s?'L':'M')+X(r.t).toFixed(1)+' '+Y(r.v).toFixed(1);pr=r}
+ g+=`<path d="${p}" fill="none" stroke="${mu?`var(--s${o.i+1})`:'var(--mut)'}" stroke-width="${mu?(wk?1:2):wk?.6:1.5}" opacity="${mu?(dim(o.n)?.12:1):.6}"/>`}
+ g+=`</g><line x1="${l}" x2="${rt}" y1="${Y(200)}" y2="${Y(200)}" stroke="var(--vh)" stroke-width="2"/>`;
+ const k=mu?(wk?2.4:4):wk?3.2:5;pts=R.map(r=>({r,x:X(r.t),y:Y(r.v)})).sort((p,q)=>(p.r.n===foc)-(q.r.n===foc));
+ g+=pts.map(({r,x,y})=>{const h=k*1.25,at=`${dim(r.n)?'opacity=".12" ':''}fill="var(--${mu?'s'+(r.i+1):r.c})" stroke="var(--bg)" stroke-width="${wk?.6:1.5}"`;return r.c==='ok'?`<circle cx="${x}" cy="${y}" r="${k}" ${at}/>`:r.c==='hi'?`<path d="M${x} ${y-h}l${h} ${h*1.8}h${-2*h}z" ${at}/>`:`<path d="M${x} ${y-h}l${h} ${h}l${-h} ${h}l${-h} ${-h}z" ${at}/>`}).join('');
+ g+=`<text x="${l+6}" y="${tp+15}" style="fill:var(--ink);font-weight:600">Over the safe limit (200)</text><circle id="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/><rect id="sel" y="20" height="${b-20}" fill="var(--ink)" opacity=".18" visibility="hidden"/>`;
  $('ch').innerHTML=g;if(mu&&foc)pts=pts.filter(o=>o.r.n===foc);
 }
 function hover(e){if(!pts.length)return;const q=$('wrap').getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;
@@ -125,11 +133,24 @@ function hover(e){if(!pts.length)return;const q=$('wrap').getBoundingClientRect(
  t.hidden=false;t.innerHTML=(cur[0]==='@'?esc(o.r.n)+'<br>':'')+`<b>${esc(num(o.r))}</b> per 100 mL<br>${word[o.r.c]}<br>${fmt(o.r.t)}<br>ACT status: ${o.r.k}`+(w=>w===null?'':`<br>${mm(w)} rain in prior 48 h`)(mmAt(o.r.n,o.r.s,o.r.t,2))+(e=>e?`<br>${e.past<=0?`Day ${e.day} of a rain event`:'Day after a rain event'}`+(e.dry===null?'':`<br>${dd(e.dry)} before it`):'')(evAt(o.r.n,o.r.s,o.r.t,1));
  t.style.left=Math.max(0,Math.min(q.width-t.offsetWidth,o.x-t.offsetWidth/2))+'px';t.style.top=(o.y>90?o.y-t.offsetHeight-14:o.y+16)+'px'}
 const draw=()=>{grid();chart()};
-$('season').onchange=e=>{sea=e.target.value;all=false;draw()};$('site').onchange=e=>{cur=e.target.value;foc=null;draw()};
-$('one').onclick=()=>{all=false;chart()};$('all').onclick=()=>{all=true;chart()};
+$('season').onchange=e=>{sea=e.target.value;all=false;view=null;draw()};
+$('water').onchange=e=>{const w=e.target.value,G=inW(w);cur=G.length>1?'@'+w:G[0].name;foc=null;draw()};$('site').onchange=e=>{cur=e.target.value;foc=null;draw()};
+$('fs').onchange=e=>{all=e.target.value==='all';if(!all)sea=e.target.value;view=null;draw()};
+const setV=(p,q)=>{if(q<p)[p,q]=[q,p];const m=7*DAY;if(q-p<m){const c=(p+q)/2;p=c-m/2;q=c+m/2}view=q-p>=(full[1]-full[0])*.995?null:[p,q];chart()};
+const scale=f=>{const[p,q]=view||full,c=(p+q)/2,h=(q-p)/2*f;setV(c-h,c+h)},pan=f=>{const[p,q]=view||full,s=(q-p)*f;setV(p+s,q+s)};
+$('zi').onclick=()=>scale(.5);$('zo').onclick=()=>scale(2);$('zl').onclick=()=>pan(-.5);$('zr').onclick=()=>pan(.5);$('zx').onclick=()=>{view=null;chart()};
+// a From after To (or the reverse) moves the other date to give a 90-day window; half-typed dates are ignored
+const inR=x=>x>=full[0]-DAY&&x<=full[1]+DAY;
+$('from').onchange=()=>{const p=Date.parse($('from').value);let q=Date.parse($('to').value);if(!inR(p))return;if(!(q>p))q=p+90*DAY;setV(p-.5*DAY,q+.5*DAY)};
+$('to').onchange=()=>{const q=Date.parse($('to').value);let p=Date.parse($('from').value);if(!inR(q))return;if(!(p<q))p=q-90*DAY;setV(p-.5*DAY,q+.5*DAY)};
+let dr=null;const px=e=>Math.max(geo.l,Math.min(geo.rt,e.clientX-$('wrap').getBoundingClientRect().left)),drop=()=>{dr=null;$('sel')?.setAttribute('visibility','hidden')};
 $('lg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;foc=foc===n?null:n;chart();[...$('lg').children].find(x=>x.dataset.n===n)?.focus({preventScroll:true})};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;foc=null;for(const r of $('grid').querySelectorAll('button'))r.setAttribute('aria-pressed',r===b);chart();$('ct').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('wrap').addEventListener('pointermove',hover);$('wrap').addEventListener('pointerdown',hover);
+$('wrap').addEventListener('pointerdown',e=>{if(e.button||!geo)return;dr={x:px(e),on:false};hover(e)});
+$('wrap').addEventListener('pointermove',e=>{if(!dr){hover(e);return}const x=px(e);if(!dr.on&&Math.abs(x-dr.x)<10)return;if(!dr.on){dr.on=true;try{$('wrap').setPointerCapture(e.pointerId)}catch{}$('tip').hidden=true;$('ring')?.setAttribute('visibility','hidden')}
+ const s=$('sel');s.setAttribute('x',Math.min(x,dr.x));s.setAttribute('width',Math.abs(x-dr.x));s.setAttribute('visibility','visible')});
+$('wrap').addEventListener('pointerup',e=>{if(dr?.on){const T=x=>geo.a+(x-geo.l)/(geo.rt-geo.l)*(geo.z-geo.a),p=T(dr.x),q=T(px(e));drop();setV(p,q)}else drop()});
+$('wrap').addEventListener('pointercancel',drop);
 $('wrap').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){$('tip').hidden=true;$('ring')?.setAttribute('visibility','hidden')}});
 grid();const ro=new ResizeObserver(chart);ro.observe($('wrap'));
 }</script></body></html>
