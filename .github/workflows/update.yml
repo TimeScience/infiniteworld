@@ -1,0 +1,35 @@
+name: Update data and page
+
+on:
+  schedule:
+    - cron: "23 1 * * *" # 11:23 am AEST / 12:23 pm AEDT, after the 9 am rain day closes
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/update.py
+      - name: Commit and publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data index.html
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update data $(date -u +%F)"
+          git push
+          # Commits made by a workflow may not start a Pages build, so ask for one.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

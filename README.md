@@ -6,7 +6,7 @@ An interactive chart of swimming water quality at 17 lake and river sites in the
 
 ## What it shows
 
-Enterococci (faecal bacteria) test results from October 2018 to 22 December 2026.
+Enterococci (faecal bacteria) test results from October 2018 onwards.
 
 - **Season grid:** every site by week, grouped by water body and coloured by that week's highest reading.
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
@@ -27,7 +27,7 @@ The 1,000 break is not an official threshold. It was added to show severity.
 
 ## Before you swim
 
-The page is a snapshot taken on 28 December 2026 and does not update itself. Check the [ACT Government status page](https://www.cityservices.act.gov.au/news/news-and-events-items/water_quality_in_our_lakes_and_ponds) for current closures, especially after rain.
+The page shows the most recent published results, which can be several days old. Check the [ACT Government status page](https://www.cityservices.act.gov.au/news/news-and-events-items/water_quality_in_our_lakes_and_ponds) for current closures, especially after rain.
 
 ## Data
 
@@ -58,6 +58,20 @@ The data belongs to the agencies that published it. This repository's licence do
 - The portal does not state units. The ACT guideline uses colony-forming units per 100 mL.
 - Follow-up tests after high readings raise the share of tests over the limit.
 
+## How it updates
+
+A scheduled GitHub Action (`.github/workflows/update.yml`) runs once a day. It runs `scripts/update.py`, which:
+
+1. Fetches water quality results from the ACT open data portal, including new seasons as they are added.
+2. Fetches daily rainfall from BOM Water Data Online, using the ACT portal to fill gaps.
+3. Saves the data in `data/` and rebuilds `index.html` from `scripts/template.html`.
+
+If the water quality source fails, nothing changes and the run is marked as failed. If only rainfall fails, the page updates with the rainfall already stored and logs a warning.
+
+To update by hand, open the **Actions** tab, choose **Update data and page**, then **Run workflow**. To change the design, edit `scripts/template.html`, not `index.html`.
+
+New swim sites are skipped with a warning until they are added to `data/config.json`.
+
 ## Running it locally
 
-Open `index.html` in a browser. The page is a single file with the data built in, so there is nothing to install or build.
+Open `index.html` in a browser. The page is a single file with the data built in, so there is nothing to install or build. To refresh the data, run `python3 scripts/update.py`. It needs Python 3.9 or later and no other packages.
