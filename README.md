@@ -12,15 +12,17 @@ Enterococci (faecal bacteria) test results from October 2018 to 22 December 2026
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
 - **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
 
-A rain event is a run of days with 1 mm or more, allowing one dry day in between. Each daily total covers the 24 hours to 9 am.
+A rain event is a run of days with 1 mm or more, allowing one dry day in between. Each daily total covers the 24 hours to 9 am standard time (10 am daylight time).
 
 | Colour | Enterococci per 100 mL |
 |---|---|
 | Blue | 200 or less (within the limit) |
-| Orange | Over 200 (unsafe) |
-| Red | Over 1,000 (unsafe) |
+| Orange | Over 200 (over the safe limit) |
+| Red | Over 1,000 (far over) |
 
-The 200 limit is the ACT closure level for swimming. The 1,000 break is not an official threshold. It was added to show severity.
+The limit is the [ACT guideline](https://www.act.gov.au/__data/assets/pdf_file/0005/2189210/Recreational-Water-Quality-ACT-Guidelines.pdf) of 200 per 100 mL. One result over it does not close a site by itself. It prompts a retest, and the site is normally closed if the retest is also over. The ACT status shown with each reading is the pass or fail in the source data.
+
+The 1,000 break is not an official threshold. It was added to show severity.
 
 ## Before you swim
 
@@ -50,9 +52,9 @@ The data belongs to the agencies that published it. This repository's licence do
 - 2023-24 is missing. The dataset with that label (hvvc-js2n) holds results from the 2024-25 season.
 - Lake Burley Griffin is not included. The National Capital Authority monitors it separately.
 - Blue-green algae is not included.
-- River sites also receive water from rain far upstream, which the local gauges do not show.
+- River sites are also strongly affected by rain far upstream, which the local gauges do not show.
 - Rain is included for mid-August to early May only.
-- The portal does not state units. Values are assumed to be colony-forming units per 100 mL.
+- The portal does not state units. The ACT guideline uses colony-forming units per 100 mL.
 - Follow-up tests after high readings raise the share of tests over the limit.
 
 ## Running it locally
