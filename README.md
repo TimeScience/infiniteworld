@@ -10,7 +10,8 @@ Enterococci (faecal bacteria) test results from October 2018 to 22 December 2026
 
 - **Season grid:** every site by week, grouped by water body and coloured by that week's highest reading.
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
-- **Water body comparison:** every site in a lake or river on the same chart, one line per site.
+- **Water body comparison:** choose a water body to see every site in it on one chart, one line per site.
+- **Zoom:** drag across the chart, use the buttons, or enter dates.
 - **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
 
 A rain event is a run of days with 1 mm or more, allowing one dry day in between. Each daily total covers the 24 hours to 9 am standard time (10 am daylight time).
