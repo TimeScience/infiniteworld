@@ -16,6 +16,8 @@ LAST_RAIN_DAY = (NOW.astimezone(AEST) - dt.timedelta(hours=10)).date()
 RAIN_LOOKBACK = 45  # days re-read each run, so late gauge corrections are picked up
 CFG = json.loads((ROOT / "data/config.json").read_text())
 SITES, GAUGES = CFG["sites"], CFG["gauges"]
+# Rainfall series: one per site, except where sites share one (Lake Burley Griffin).
+SERIES = {s.get("rain", s["name"]): s["gauges"] for s in SITES.values()}
 
 
 def warn(msg):
@@ -98,7 +100,7 @@ def rain_from_portal(start):
 
 
 def update_rain():
-    names = [s["name"] for s in SITES.values()]
+    names = list(SERIES)
     with open(ROOT / "data/rain.csv", newline="") as f:
         rain = {r["date"]: r for r in csv.DictReader(f)}
     start = min(dt.date.fromisoformat(max(rain)), LAST_RAIN_DAY) - dt.timedelta(days=RAIN_LOOKBACK)
@@ -120,9 +122,9 @@ def update_rain():
             continue
         act = statistics.median(v.values())
         row = {"date": k}
-        for s in SITES.values():
-            near = [v[g] for g in s["gauges"] if g in v]
-            row[s["name"]] = f"{statistics.median(near) if len(near) >= 2 else act:.2f}"
+        for name, gauges in SERIES.items():
+            near = [v[g] for g in gauges if g in v]
+            row[name] = f"{statistics.median(near) if len(near) >= 2 else act:.2f}"
         row["ACT"] = f"{act:.2f}"
         old = rain.get(k)
         if old and "BOM" not in ok:  # the portal has fewer gauges, so only use it to fill gaps
@@ -170,7 +172,9 @@ def build(readings, rain, cols):
             vals[c][label(y)] = ",".join(num(r[c]) for r in part)
     latest = {}
     for r in readings:
-        latest[r["site_id"]] = r
+        # Lake Burley Griffin is added by hand, so it may be out of date: leave it out of the headline.
+        if not SITES[r["site_id"]].get("manual"):
+            latest[r["site_id"]] = r
     cur = season(readings[-1]["date"])
     latest = {k: r for k, r in latest.items() if season(r["date"]) == cur}
     over = [k for k, r in latest.items() if float(r["value"]) > 200 or (r["qualifier"] == ">" and float(r["value"]) >= 200)]
@@ -179,15 +183,15 @@ def build(readings, rain, cols):
     n = len(latest)
     names = [SITES[k]["name"] for k in sorted(over, key=lambda k: -float(latest[k]["value"]))]
     if over:
-        head = f"{len(over)} of {n} ACT swim sites {'was' if len(over) == 1 else 'were'} over the limit at last test"
+        head = f"{len(over)} of {n} ACT Government swim sites {'was' if len(over) == 1 else 'were'} over the limit at last test"
         listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
         text = f"{listed} exceeded 200 enterococci per 100 mL. "
     else:
-        head = f"All {n} ACT swim sites were within the limit at last test"
+        head = f"All {n} ACT Government swim sites were within the limit at last test"
         text = ""
     text += f"Latest tests: {when}."
     page = (ROOT / "scripts/template.html").read_text()
-    for k, v in {"HEADLINE": html.escape(head), "SUMMARY": html.escape(text), "RESULTS_TO": nice(readings[-1]["date"]), "RAIN_TO": nice(rain[-1]["date"]),
+    for k, v in {"HEADLINE": html.escape(head), "SUMMARY": html.escape(text), "RESULTS_TO": nice(max(r["date"] for r in readings if not SITES[r["site_id"]].get("manual"))), "LBG_TO": nice(max(r["date"] for r in readings if SITES[r["site_id"]].get("manual"))), "RAIN_TO": nice(rain[-1]["date"]),
                  "DATA": json.dumps(data, separators=(",", ":")), "RAIN": json.dumps({"start": start, "v": vals}, separators=(",", ":"))}.items():
         if "{{" + k + "}}" not in page:
             raise SystemExit(f"The template is missing {k}.")

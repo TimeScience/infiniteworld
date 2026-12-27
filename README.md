@@ -1,6 +1,6 @@
 # infiniteworld
 
-An interactive chart of swimming water quality at 17 lake and river sites in the Australian Capital Territory, alongside local rainfall.
+An interactive chart of swimming water quality at 28 lake and river sites in the Australian Capital Territory, alongside local rainfall.
 
 **View it:** https://timescience.github.io/infiniteworld/
 
@@ -11,6 +11,7 @@ Enterococci (faecal bacteria) test results from October 2018 onwards.
 - **Season grid:** every site by week, grouped by water body and coloured by that week's highest reading.
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
 - **Water body comparison:** choose a water body to see every site in it on one chart, one line per site.
+- **After rain:** a short write-up of how long bacteria counts stay high after rain. It was done on 28 December 2026 and does not update.
 - **Zoom:** drag across the chart, use the buttons, or enter dates.
 - **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
 
@@ -48,11 +49,19 @@ Rainfall comes from the Bureau of Meteorology's [Water Data Online](https://www.
 
 The data belongs to the agencies that published it. This repository's licence does not cover it.
 
+### Lake Burley Griffin
+
+The National Capital Authority (NCA) tests this lake separately and publishes [weekly results as PDFs](https://www.nca.gov.au/environment/lake-burley-griffin/water-quality). Its counts were copied from those files for September to April, from October 2021 to 21 December 2026.
+
+- **No automatic updates:** the NCA site refuses automated requests, so new weeks have to be added to `data/readings.csv` by hand. Use the site ids in `data/config.json`, and put `Retest` in the `act_pass` column for a sample taken after the main test day.
+- **Retests:** when a site was retested, the PDF often shows only the later result. The first one is probably over the limit but is not shown, so shares for this lake are minimums.
+- **Missing weeks:** 2022-23 has one week, and some weeks are missing from other seasons.
+- **Left out:** 14 February 2022, because its figures were identical to the week before.
+
 ### Known gaps
 
 - No results were found for 2020-21.
 - 2023-24 is missing. The dataset with that label (hvvc-js2n) holds results from the 2024-25 season.
-- Lake Burley Griffin is not included. The National Capital Authority monitors it separately.
 - Blue-green algae is not included.
 - River sites are also strongly affected by rain far upstream, which the local gauges do not show.
 - Rain is included for mid-August to early May only.

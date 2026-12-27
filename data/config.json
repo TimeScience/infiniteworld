@@ -186,6 +186,149 @@
     "570944",
     "570804"
    ]
+  },
+  "LBG510": {
+   "name": "Lotus Bay",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG511": {
+   "name": "Ferry Terminal",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG512": {
+   "name": "East Basin",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG514": {
+   "name": "Yarralumla Beach",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG515": {
+   "name": "Black Mountain Beach",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG516": {
+   "name": "Weston Park East",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG517": {
+   "name": "Weston Park West",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG538": {
+   "name": "Captain Cook Memorial",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG533": {
+   "name": "Yarralumla Bay",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG539": {
+   "name": "Acton West",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
+  },
+  "LBG555": {
+   "name": "Floating Sauna",
+   "water": "Lake Burley Griffin",
+   "rain": "Lake Burley Griffin",
+   "manual": true,
+   "gauges": [
+    "570813",
+    "570803",
+    "570941",
+    "570942",
+    "570802"
+   ]
   }
  },
  "gauges": {
