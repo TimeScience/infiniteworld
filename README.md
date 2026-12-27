@@ -1,6 +1,6 @@
 # infiniteworld
 
-An interactive chart of swimming water quality at 17 lake and river sites in the Australian Capital Territory.
+An interactive chart of swimming water quality at 17 lake and river sites in the Australian Capital Territory, alongside local rainfall.
 
 **View it:** https://timescience.github.io/infiniteworld/
 
@@ -10,6 +10,9 @@ Enterococci (faecal bacteria) test results from October 2018 to 22 December 2026
 
 - **Season grid:** every site by week, coloured by that week's highest reading.
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
+- **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
+
+A rain event is a run of days with 1 mm or more, allowing one dry day in between. Each daily total covers the 24 hours to 9 am.
 
 | Colour | Enterococci per 100 mL |
 |---|---|
@@ -37,7 +40,9 @@ Source: ACT Government open data portal, "Recreational Lakes and Rivers" complia
 | 2025-26 | [d5yq-p2z3](https://www.data.act.gov.au/d/d5yq-p2z3) |
 | 2026-27 | [h2te-g7yz](https://www.data.act.gov.au/d/h2te-g7yz) |
 
-The data belongs to the ACT Government. This repository's licence does not cover it.
+Rainfall comes from the Bureau of Meteorology's [Water Data Online](https://www.bom.gov.au/waterdata/). Each site uses the median of its five nearest reliable gauges, all within about 11 km. Three gauges were left out because they had implausible extremes or agreed poorly with their neighbours.
+
+The data belongs to the agencies that published it. This repository's licence does not cover it.
 
 ### Known gaps
 
@@ -45,6 +50,8 @@ The data belongs to the ACT Government. This repository's licence does not cover
 - 2023-24 is missing. The dataset with that label (hvvc-js2n) holds results from the 2024-25 season.
 - Lake Burley Griffin is not included. The National Capital Authority monitors it separately.
 - Blue-green algae is not included.
+- River sites also receive water from rain far upstream, which the local gauges do not show.
+- Rain is included for mid-August to early May only.
 - The portal does not state units. Values are assumed to be colony-forming units per 100 mL.
 - Follow-up tests after high readings raise the share of tests over the limit.
 
