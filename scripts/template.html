@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ACT swimming water quality</title>
-<meta name="claude:search" content="Interactive chart of enterococci (faecal bacteria) test results at 28 lake and river sites in the ACT, from 2018 onwards. Shows daily rainfall and rain events beside the readings. Pick a season to see a colour-coded week-by-week grid of every site, then tap a site for its dated time series against the 200 per 100 mL limit. Blue, orange and red marks; a water quality dashboard or beach report.">
+<meta name="claude:search" content="Interactive chart of enterococci (faecal bacteria) test results at 28 lake and river sites in the ACT, from 2018 onwards. Shows daily rainfall and rain events beside the readings. Pick a season to see a colour-coded week-by-week grid of every site, then tap a site for its dated time series against the 200 per 100 mL limit. Blue, orange and red marks; An analysis tab gives the methods and results behind the after-rain advice. A water quality dashboard or beach report.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10191f);--ink:light-dark(#10222c,#eef5f8);--mut:light-dark(#4f626d,#a9bac3);--rule:light-dark(#d9e1e5,#2c3a43);--none:light-dark(#eef2f4,#1b2830);--ok:light-dark(#2b83ba,#4a9fd4);--hi:light-dark(#dd7000,#e88a22);--vh:light-dark(#b00d35,#f0476a);--rain:light-dark(#5d6f8c,#93a5c4);--head:#0b4a66;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef)}
@@ -29,7 +29,11 @@ select{font:inherit;min-height:44px;border:1px solid var(--mut);border-radius:8p
 .cells i.ok{background:var(--ok)}.cells i.rt{background:repeating-linear-gradient(45deg,var(--ok) 0 3px,var(--none) 3px 5px)}.cells i.hi{background:var(--hi)}.cells i.vh{background:var(--vh)}
 .gp{margin-top:14px;font-size:15px;font-weight:700;border-bottom:1px solid var(--rule);border-radius:0;grid-template-columns:1fr auto 42px}.gp em{font-style:normal;font-weight:400;font-size:14px;color:var(--mut);text-decoration:underline}.gp[aria-pressed=true] em{color:inherit}div.gp{cursor:default}div.gp:hover{background:none}button.gp{min-height:44px}.pc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hd{cursor:default;color:var(--mut);font-size:13px}.hd:hover{background:none}.hd .cells{height:18px}.rn{cursor:default}.rn:hover{background:none}.rn .cells{height:44px;align-items:end;border-bottom:1px solid var(--rule)}.rn .cells i{background:var(--rain);border-radius:2px 2px 0 0}.hd .cells b{font-weight:400;white-space:nowrap;overflow:visible;width:0}
 </style>
-<main><section class="band"><div class="in">
+<style>
+#analysis{max-width:800px}#analysis h2{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 14px}#analysis h3{font-size:20px;line-height:1.25;margin:34px 0 8px}#analysis p{max-width:68ch}#analysis p+p{margin-top:10px}#analysis li{margin:6px 0;max-width:66ch}#analysis ul{padding-left:20px;margin:8px 0}#analysis table{font-size:15px;margin:14px 0 6px;max-width:620px}#analysis td+td,#analysis tr>th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}#analysis caption{text-align:left;font-weight:600;padding-bottom:6px}
+.tabs{display:flex;gap:4px;padding:0 max(5vw,16px);background:var(--head)}.tabs div{display:flex;gap:4px;width:100%;max-width:1080px;margin:auto}.tabs a{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:8px 8px 0 0;color:#fff;text-decoration:none;font-weight:600}.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style><nav class="tabs" aria-label="Views"><div><a href="#charts" id="t1" aria-current="page">Charts</a><a href="#analysis" id="t2">Analysis</a></div></nav>
+<main><div id="charts"><section class="band"><div class="in">
 <h2 id="gt"></h2><p class="mut">Each block is one week, coloured by that week's highest test. Within each water body, sites run from the lowest to the highest share of tests over the limit. Tap a site to chart it, or a water body to compare all its sites. The bars on top show how much rain fell in the 3 days up to that week's main test (median of ACT gauges).</p>
 <div class="key"><span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--ok)"/></svg>Within limit (200 or less)</span><span><svg viewBox="0 0 14 14"><path d="M7 1l6 11H1z" fill="var(--hi)"/></svg>Over the safe limit (over 200)</span><span><svg viewBox="0 0 14 14"><path d="M7 0l7 7-7 7-7-7z" fill="var(--vh)"/></svg>Far over (over 1,000)</span><span><svg viewBox="0 0 14 14"><rect width="14" height="14" rx="2" fill="var(--none)" stroke="var(--rule)"/></svg>No test</span><span><i style="width:14px;height:14px;border-radius:2px;background:repeating-linear-gradient(45deg,var(--ok) 0 3px,var(--none) 3px 5px)"></i>Retest within limit; first result not published</span></div>
 <div class="bar"><label for="season">Season<select id="season"></select></label></div>
@@ -73,12 +77,79 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 <div><h3>How far to trust these figures</h3><p>Each percentage after rain rests on between 6 and 27 test days, so most could be out by 10 to 25 points. Sites are tested once a week, which means the pattern comes from comparing many storms, not from following one from start to finish. It covers bacteria only. Blue-green algae is a separate risk and can close a lake in dry weather.</p></div>
 </div>
 <p style="margin-top:28px">The ACT's own <a style="color:inherit" href="https://www.act.gov.au/__data/assets/pdf_file/0005/2189210/Recreational-Water-Quality-ACT-Guidelines.pdf">water quality guidelines</a> also advise staying out for several days after heavy rain. Even in settled weather, more than one lake test in four was over the limit, so check the <a style="color:inherit" href="https://www.cityservices.act.gov.au/news/news-and-events-items/water_quality_in_our_lakes_and_ponds">current status page</a> before you go.</p>
+<p style="margin-top:10px"><a style="color:inherit;font-weight:600" href="#analysis">Read the methods and full results</a></p>
 <p class="mut" style="margin-top:10px">This analysis was done on 28 December 2026 and does not update with the charts. It used each site's main weekly test and left out follow-up tests, which only happen after a bad result.</p>
 </div></section>
 <section class="band" style="border-top:1px solid var(--rule)"><div class="in mut">
 <p>Built from ACT Government and BOM data and updated automatically. Results to {{RESULTS_TO}}; rain to {{RAIN_TO}}. Lake Burley Griffin is the exception: its results are added by hand and run to {{LBG_TO}}. Check the <a style="color:inherit" href="https://www.cityservices.act.gov.au/news/news-and-events-items/water_quality_in_our_lakes_and_ponds">current status page</a> before swimming, especially after rain.</p>
 <p style="margin-top:8px">Rain is from the Bureau of Meteorology's Water Data Online (gauges run by ACT agencies and others): the median of the five nearest reliable gauges to each site, all within about 11 km. River sites are also strongly affected by rain far upstream, which this does not show. Rain is plotted for mid-August to early May only.</p><p style="margin-top:8px">Lake Burley Griffin counts come from the weekly results the National Capital Authority publishes as PDFs, for September to April. Coverage starts in October 2021, has one week from 2022-23 and misses some other weeks. When a site was retested, the PDF often shows only the later result, so this lake's share over the limit is a minimum. One week (14 February 2022) is left out because its figures were identical to the week before.</p><p style="margin-top:8px">The limit is the ACT guideline of 200 per 100 mL. One result over it does not close a site by itself: it prompts a retest, and the site is normally closed if the retest is also over. The ACT status shown with each reading is the pass or fail published in the source data. The 1,000 break is added here only to show severity. No results were found for 2020-21, and 2023-24 is missing because its published file holds other dates. Follow-up tests after high readings raise the share over the limit. The portal does not state units; the ACT guideline uses colony-forming units per 100 mL. Blue-green algae is not included. A reading marked &gt; or &lt; is beyond the lab's counting range.</p>
-</div></section></main>
+</div></section></div>
+
+<article class="band" id="analysis" hidden><div class="in" style="max-width:800px;margin-left:max(0px,calc((100% - 1080px)/2))">
+<h2>Rainfall and enterococci at ACT swim sites: methods and results</h2>
+<p class="mut">Analysis of 28 December 2026. It does not update with the charts.</p>
+<h3>Summary</h3>
+<p>Routine weekly enterococci tests from 17 ACT Government swim sites were matched to daily rainfall from nearby gauges. Counts roughly doubled for each 2.7-fold increase in recent rain, and the effect of a day's rain halved in about 0.7 days at lake sites and 1.0 day at river sites. From the fourth day after a rain event of 10 mm or more, the share of tests over 200 per 100 mL was no different from the share in dry spells. Summer and autumn counts were about twice spring counts at the same rainfall. Lake counts were higher when rain followed a longer dry spell, an effect the river sites did not show. Whether a long wet spell eventually flushes a site clean could not be settled.</p>
+<h3>Data</h3>
+<ul>
+<li><strong>Water quality.</strong> 4,257 results from the ACT open data portal, covering seven seasons between October 2018 and 22 December 2026. No results were published for 2020-21 or 2023-24. Sites are sampled once a week, on a Monday in 85% of weeks, and resampled after a high result.</li>
+<li><strong>Routine tests.</strong> The analysis used the first sampling run of each week: 3,035 tests on 181 dates (1,260 at lake sites, 1,775 at river sites). The 1,222 follow-up tests were left out of the main models because they are only taken after a high result, which would bias any estimate towards high counts.</li>
+<li><strong>Rainfall.</strong> Daily totals to 9 am from 49 gauges in the Bureau of Meteorology's Water Data Online. Three further gauges were dropped for implausible extremes or poor agreement with their neighbours. Each site was given the median of its five nearest gauges, all within about 11 km. These totals matched the ACT portal's own daily rainfall (r = 0.99).</li>
+<li><strong>Rain events.</strong> A wet day has 1 mm or more. An event is a run of wet days allowing one dry day in between, and the wait table counts only events totalling 10 mm or more.</li>
+</ul>
+<h3>Statistical methods</h3>
+<p>The response was the log<sub>10</sub> count. Models were fitted by ordinary least squares with fixed effects for site, season and calendar month, separately for lake and river sites. Rain entered first as log(1 + mm) on each of the eight days before the test. That lag profile was then summarised as an exponentially decayed sum of the previous eleven days, with the decay rate chosen by profile least squares.</p>
+<p>Sites sampled on the same day share the same weather, so the date, not the test, is the unit of replication. Standard errors were clustered by date. Confidence intervals come from a cluster jackknife (CR3) and p-values from a restricted wild cluster bootstrap with 999 to 1,999 draws. Intervals for the percentage tables come from resampling whole dates 4,000 times.</p>
+<p>The dry-spell analysis was limited to tests with at least 5 mm in the previous 48 hours. The predictor was log<sub>2</sub> of the number of dry days before the event, capped at 30, so the coefficient is the change per doubling of the dry spell. Seasons were spring (September to November), summer (December to February) and autumn (March and April); in the season comparison these terms replaced the calendar-month effects.</p>
+<h3>Results</h3>
+<table><caption>Tests over 200 per 100 mL by time since the last wet day of an event of 10 mm or more</caption>
+<thead><tr><th>Time since rain</th><th>Lakes, % (95% CI)</th><th>Rivers, % (95% CI)</th></tr></thead><tbody>
+<tr><td>Under 1 day</td><td>77 (65–87)</td><td>69 (56–79)</td></tr>
+<tr><td>1 day</td><td>62 (43–77)</td><td>57 (40–72)</td></tr>
+<tr><td>2–3 days</td><td>40 (29–50)</td><td>40 (25–55)</td></tr>
+<tr><td>4–5 days</td><td>27 (18–36)</td><td>11 (5–18)</td></tr>
+<tr><td>6–10 days</td><td>22 (16–27)</td><td>11 (6–17)</td></tr>
+<tr><td>11–24 days</td><td>31 (24–36)</td><td>10 (6–14)</td></tr>
+<tr><td>No event in 24 days</td><td>23 (15–31)</td><td>11 (5–18)</td></tr></tbody></table>
+<p class="mut">Each cell rests on 18 to 65 sampling dates. This table pools single and repeated events, which is why its figures differ a little from the split table on the main page.</p>
+<ul>
+<li><strong>Rain.</strong> A one-unit rise in the decayed log rain index, a 2.7-fold increase in recent rain, multiplied counts by 2.1 at lake sites (95% CI 1.9–2.4) and by 2.1 at river sites (1.9–2.4). The estimated half-life was 0.7 days for lakes (bootstrap interval 0.5–1.0) and 1.0 day for rivers (0.7–1.4).</li>
+<li><strong>Waiting.</strong> Within three days of an event, 60% of lake tests (51–68) and 57% of river tests (47–65) were over the limit. From day four the figures were 26% (22–30) and 11% (8–13). That three-day window held 30% of all tests but 50% of lake exceedances and 68% of river exceedances, so half of the high lake results had nothing to do with recent rain.</li>
+<li><strong>Season.</strong> At the same rainfall, summer counts were 2.0 times spring counts at lake sites (1.5–2.5) and 2.3 times at river sites (1.8–2.9). Autumn was similar: 1.9 (1.4–2.5) and 1.8 (1.4–2.4). The rain effect itself did not differ clearly by season (summer interaction 0.84, 0.63–1.10 for lakes; 0.93, 0.72–1.21 for rivers).</li>
+<li><strong>Dry spell before rain.</strong> Each doubling of the dry spell multiplied lake counts by 1.36 (1.11–1.67; 299 tests on 48 dates). River sites showed nothing (1.09, 0.83–1.44). Across 36 alternative definitions of a wet day, an event and the rain cut-off, the lake estimate ranged from 1.11 to 1.69 and was always above 1, with p below 0.05 in 23. A mixed model with a random effect for date gave a smaller 1.26 (1.01–1.57).</li>
+<li><strong>Continued rain.</strong> Of 650 next-day retests of failed sites, 87% (76–96) were still over the limit when 5 mm or more had fallen in between (71 retests on 15 dates), against 49% (41–55) with under 1 mm (490 on 119 dates).</li>
+<li><strong>Single or repeated events.</strong> At the same delay and event size, counts after a second event within about 10 days were 0.97 times those after a single event at lakes (0.71–1.33) and 1.16 times at rivers (0.87–1.54).</li>
+<li><strong>Upstream rain.</strong> At the seven Murrumbidgee sites, rain at six gauges further up the catchment had a larger effect (1.8, 1.4–2.3) than local rain in the same model (1.3, 1.0–1.7).</li>
+</ul>
+<h3>Checks on the approach</h3>
+<ul>
+<li><strong>Negative control.</strong> Rain on the day after a test should not affect it, and did not: 1.02 (0.89–1.18) for lakes, 1.07 (0.94–1.22) for rivers.</li>
+<li><strong>Censored counts.</strong> 45 routine results were reported as above or below a laboratory limit. Refitting with a censored (Tobit) likelihood moved the main estimates by 3% or less.</li>
+<li><strong>Exceedance as the outcome.</strong> Logistic regression on whether a test was over 200 gave the same picture: odds ratios per unit of the rain index of 2.7 (2.3–3.3) for lakes and 4.2 (3.4–5.3) for rivers.</li>
+<li><strong>Dependence between weeks.</strong> Date-level residuals were not correlated from one week to the next (lag-1 r of −0.03 and 0.08). Clustering by season and month instead, 50 clusters in all, widened the intervals slightly and changed no conclusion.</li>
+<li><strong>Prediction of unseen seasons.</strong> Models fitted with one season held out ranked that season's exceedances with an AUC of 0.78 for lakes and 0.84 for rivers. Without rain the figures were 0.64 and 0.60.</li>
+<li><strong>Form of the rain term.</strong> Log and square-root rain fitted about equally well and both beat untransformed millimetres. Every site responded: per-site multipliers ran from 1.8 to 2.6.</li>
+<li><strong>Missed sampling.</strong> Nine of 190 in-season weeks had no full sampling run, seven of them over Christmas and New Year. The number of sites sampled on a routine date did not vary with rain.</li>
+<li><strong>Choice of gauges.</strong> Replacing each site's local rainfall with the ACT-wide median left the lag profile and the dry-spell result unchanged.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>The data are observational and weekly. The delay pattern is built from many storms, each seen at one point in time, and no single storm was followed from start to finish.</li>
+<li>Only about 20 sampling dates fell on day four or later of a wet spell, too few to say whether prolonged rain flushes a site clean.</li>
+<li>The time of sampling is not published. A rain day runs to 9 am, so a little of the rain assigned to a test may have fallen after it.</li>
+<li>Gauges near a site do not measure rain over its catchment. This matters most for the river sites.</li>
+<li>The analysis was not planned in advance, and the dry-spell result came from one of several questions put to the same data. It should be treated as a lead to test, not as established.</li>
+<li>The season effect is a difference between months. These records cannot separate water temperature, bather numbers, birds and flow.</li>
+<li>The limit of 200 is applied here to single results. Under the ACT guideline a site is closed only when a repeat sample is also high.</li>
+<li>Lake Burley Griffin was summarised but not modelled, because many of its first results are not published.</li>
+</ul>
+<h3>What would improve it</h3>
+<p>Daily sampling at two lake and two river sites through five or six rain events, starting before the rain, would answer the washout question directly. Sub-daily rainfall would allow intensity to be separated from total depth. River flow and turbidity, both gauged near these sites, are likely to predict river counts better than rainfall does. With those in hand, a censored hierarchical model with site-specific rain responses would be the natural next step, and the held-out results above suggest a daily risk estimate for each site is within reach.</p>
+<h3>Sources</h3>
+<p><a style="color:inherit" href="https://www.data.act.gov.au/browse?q=recreational%20lakes%20and%20rivers%20compliance">ACT open data portal</a>, recreational lakes and rivers compliance datasets. <a style="color:inherit" href="https://www.bom.gov.au/waterdata/">Bureau of Meteorology Water Data Online</a>. <a style="color:inherit" href="https://www.act.gov.au/__data/assets/pdf_file/0005/2189210/Recreational-Water-Quality-ACT-Guidelines.pdf">ACT Guidelines for Recreational Water Quality</a>. <a style="color:inherit" href="https://www.nca.gov.au/environment/lake-burley-griffin/water-quality">National Capital Authority water quality results</a>.</p>
+<p style="margin-top:24px"><a style="color:inherit;font-weight:600" href="#after-rain">Back to the after-rain summary</a></p>
+</div></article>
+</main>
 <script>{
 const D={{DATA}};
 const RN={{RAIN}};
@@ -179,4 +250,5 @@ $('wrap').addEventListener('pointerup',e=>{if(dr?.on){const T=x=>geo.a+(x-geo.l)
 $('wrap').addEventListener('pointercancel',drop);
 $('wrap').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){$('tip').hidden=true;$('ring')?.setAttribute('visibility','hidden')}});
 grid();const ro=new ResizeObserver(chart);ro.observe($('wrap'));
+const route=()=>{const h=location.hash.slice(1),an=h==='analysis';$('analysis').hidden=!an;$('charts').hidden=an;an?$('t2').setAttribute('aria-current','page'):$('t2').removeAttribute('aria-current');an?$('t1').removeAttribute('aria-current'):$('t1').setAttribute('aria-current','page');if(an)scrollTo(0,0);else if(h&&h!=='charts')$(h)?.scrollIntoView()};addEventListener('hashchange',route);route();
 }</script></body></html>

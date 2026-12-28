@@ -12,6 +12,7 @@ Enterococci (faecal bacteria) test results from October 2018 onwards.
 - **Site chart:** dated readings for one site against the 200 limit, for one season or all of them.
 - **Water body comparison:** choose a water body to see every site in it on one chart, one line per site.
 - **After rain:** a short write-up of how long bacteria counts stay high after rain. It was done on 28 December 2026 and does not update.
+- **Analysis tab:** a short scientific write-up of the methods, results, checks and limitations behind that advice.
 - **Zoom:** drag across the chart, use the buttons, or enter dates.
 - **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
 
