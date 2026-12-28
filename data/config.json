@@ -381,5 +381,67 @@
   "570993": "5205010",
   "570996": "5222010",
   "EW0902": "3291010"
+ },
+ "algae_sites": {
+  "LBG510": {
+   "name": "Lotus Bay",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG511": {
+   "name": "Ferry Terminal",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG512": {
+   "name": "East Basin",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG514": {
+   "name": "Yarralumla Beach",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG515": {
+   "name": "Black Mountain Beach",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG516": {
+   "name": "Weston Park East",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG517": {
+   "name": "Weston Park West",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG538": {
+   "name": "Captain Cook Memorial",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG533": {
+   "name": "Yarralumla Bay",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG539": {
+   "name": "Acton West",
+   "water": "Lake Burley Griffin"
+  },
+  "LBG555": {
+   "name": "Floating Sauna",
+   "water": "Lake Burley Griffin"
+  },
+  "LGN318": {
+   "name": "Lake Ginninderra at wall",
+   "water": "Lake Ginninderra"
+  },
+  "LGN321": {
+   "name": "Lake Ginninderra at naval station",
+   "water": "Lake Ginninderra"
+  },
+  "LTG248": {
+   "name": "Lake Tuggeranong at Kambah Wetland",
+   "water": "Lake Tuggeranong"
+  },
+  "LTG249": {
+   "name": "Lake Tuggeranong",
+   "water": "Lake Tuggeranong"
+  }
  }
 }

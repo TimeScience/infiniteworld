@@ -170,6 +170,21 @@ def build(readings, rain, cols):
         start[label(y)] = part[0]["date"]
         for c in cols:
             vals[c][label(y)] = ",".join(num(r[c]) for r in part)
+    # Blue-green algae: kept in data/algae.csv and added by hand (neither source can be fetched automatically).
+    with open(ROOT / "data/algae.csv", newline="") as f:
+        algae = [a for a in csv.DictReader(f) if a["site_id"] in CFG["algae_sites"]]
+    adata = []
+    for id_, s in sorted(CFG["algae_sites"].items(), key=lambda x: (x[1]["water"], x[1]["name"])):
+        adata.append([s["name"], s["water"], " ".join(f"{a['date'][2:].replace('-', '')}:{a['cells_per_mL']}:{a['nca_alert']}" for a in algae if a["site_id"] == id_)])
+    lakes = {w: [s["name"] for s in SITES.values() if s["water"] == w and not s.get("manual")] or [w] for w in sorted({s["water"] for s in CFG["algae_sites"].values()})}
+    start2, vals2 = {}, {w: {} for w in lakes}
+    for y in sorted({season(a["date"]) for a in algae}):
+        part = [r for r in rain if f"{y}-07-01" <= r["date"] <= f"{y + 1}-06-30"]
+        if not part:
+            continue
+        start2[label(y)] = part[0]["date"]
+        for w, cs in lakes.items():
+            vals2[w][label(y)] = ",".join(num(statistics.median(float(r[c]) for c in cs)) for r in part)
     latest = {}
     for r in readings:
         # Lake Burley Griffin is added by hand, so it may be out of date: leave it out of the headline.
@@ -192,7 +207,7 @@ def build(readings, rain, cols):
     text += f"Latest tests: {when}."
     page = (ROOT / "scripts/template.html").read_text()
     for k, v in {"HEADLINE": html.escape(head), "SUMMARY": html.escape(text), "RESULTS_TO": nice(max(r["date"] for r in readings if not SITES[r["site_id"]].get("manual"))), "LBG_TO": nice(max(r["date"] for r in readings if SITES[r["site_id"]].get("manual"))), "RAIN_TO": nice(rain[-1]["date"]),
-                 "DATA": json.dumps(data, separators=(",", ":")), "RAIN": json.dumps({"start": start, "v": vals}, separators=(",", ":"))}.items():
+                 "DATA": json.dumps(data, separators=(",", ":")), "ALGAE": json.dumps(adata, separators=(",", ":")), "RAIN2": json.dumps({"start": start2, "v": vals2}, separators=(",", ":")), "RAIN": json.dumps({"start": start, "v": vals}, separators=(",", ":"))}.items():
         if "{{" + k + "}}" not in page:
             raise SystemExit(f"The template is missing {k}.")
         page = page.replace("{{" + k + "}}", v)

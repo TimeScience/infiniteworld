@@ -13,6 +13,7 @@ Enterococci (faecal bacteria) test results from October 2018 onwards.
 - **Water body comparison:** choose a water body to see every site in it on one chart, one line per site.
 - **After rain:** a short write-up of how long bacteria counts stay high after rain. It was done on 28 December 2026 and does not update.
 - **Analysis tab:** a short scientific write-up of the methods, results, checks and limitations behind that advice.
+- **Blue-green algae:** switch the chart's measure to see cell counts for Lake Burley Griffin, Lake Ginninderra and Lake Tuggeranong.
 - **Zoom:** drag across the chart, use the buttons, or enter dates.
 - **Rain timeline:** daily rain above each site's readings, with rain events shaded. The season grid also shows rain in the 3 days up to each week's main test.
 
@@ -59,11 +60,19 @@ The National Capital Authority (NCA) tests this lake separately and publishes [w
 - **Missing weeks:** 2022-23 has one week, and some weeks are missing from other seasons.
 - **Left out:** 14 February 2022, because its figures were identical to the week before.
 
+### Blue-green algae
+
+Cell counts are in `data/algae.csv` and are added by hand.
+
+- **Lake Burley Griffin:** total blue-green algae (cells/mL), biovolume and the NCA's proposed alert level, from the same weekly PDFs as the bacteria counts. Only the 2026-27 season has been copied in.
+- **Lakes Ginninderra and Tuggeranong:** Cyanophyta counts from the ACT [lakes and rivers water quality dataset](https://www.data.act.gov.au/d/kcii-s5em), from July 2018. That program sampled 6 to 8 times a year at two points per lake and ran to December 2025, so no new results are expected.
+- **Colours:** Lake Burley Griffin points use the NCA's alert level. The other lakes use the guideline's cell-count levels (5,000 and 50,000 cells/mL), which can differ from the official alert because that also depends on species, biovolume and scum.
+- **Rivers:** not included. They are sampled too rarely to chart.
+
 ### Known gaps
 
 - No results were found for 2020-21.
 - 2023-24 is missing. The dataset with that label (hvvc-js2n) holds results from the 2024-25 season.
-- Blue-green algae is not included.
 - River sites are also strongly affected by rain far upstream, which the local gauges do not show.
 - Rain is included for mid-August to early May only.
 - The portal does not state units. The ACT guideline uses colony-forming units per 100 mL.
